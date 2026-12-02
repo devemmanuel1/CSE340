@@ -45,6 +45,35 @@
                     Categories
                 </a>
             </li>
+
+            <% if (isLoggedIn) { %>
+                <li>
+                    <a href="/logout"
+                        <% if (currentPath === '/logout') { %>
+                            aria-current="page"
+                        <% } %>>
+                        Logout
+                    </a>
+                </li>
+            <% } else { %>
+                <li>
+                    <a href="/register"
+                        <% if (currentPath === '/register') { %>
+                            aria-current="page"
+                        <% } %>>
+                        Register
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/login"
+                        <% if (currentPath === '/login') { %>
+                            aria-current="page"
+                        <% } %>>
+                        Login
+                    </a>
+                </li>
+            <% } %>
         </ul>
     </nav>
 

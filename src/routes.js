@@ -15,6 +15,17 @@ import {
     processEditOrganizationForm
 } from './controllers/organizations.js';
 
+// Import user controllers
+import {
+    showUserRegistrationForm,
+    processUserRegistrationForm,
+    showLoginForm,
+    processLoginForm,
+    processLogout,
+    requireLogin,
+    showDashboard
+} from './controllers/users.js';
+
 // Import project controllers
 import {
     showProjectsPage,
@@ -45,6 +56,9 @@ const router = express.Router();
 
 // Home page
 router.get('/', showHomePage);
+
+// Dashboard route (requires login)
+router.get('/dashboard', requireLogin, showDashboard);
 
 // Organization routes
 router.get('/organizations', showOrganizationsPage);
@@ -114,5 +128,14 @@ router.post('/assign-categories/:projectId', processAssignCategoriesForm);
 
 // Error-handling test route
 router.get('/test-error', testErrorPage);
+
+// User registration routes
+router.get('/register', showUserRegistrationForm);
+router.post('/register', processUserRegistrationForm);
+
+// User login routes
+router.get('/login', showLoginForm);
+router.post('/login', processLoginForm);
+router.get('/logout', processLogout);
 
 export default router;
