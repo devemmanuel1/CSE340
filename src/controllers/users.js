@@ -1,5 +1,10 @@
+
 import bcrypt from 'bcrypt';
-import { createUser, authenticateUser } from '../models/users.js';
+import {
+    createUser,
+    authenticateUser,
+    getAllUsers
+} from '../models/users.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', { title: 'Register' });
@@ -35,6 +40,7 @@ const processLoginForm = async (req, res) => {
 
     try {
         const user = await authenticateUser(email, password);
+
         if (user) {
             // Store user info in session
             req.session.user = user;
@@ -70,16 +76,55 @@ const requireLogin = (req, res, next) => {
         req.flash('error', 'You must be logged in to access that page.');
         return res.redirect('/login');
     }
+
+    next();
+};
+
+// Restrict access to admin users only
+const requireAdmin = (req, res, next) => {
+    if (!req.session.user || req.session.user.role_name !== 'admin') {
+        req.flash('error', 'You must be an admin to access that page.');
+        return res.redirect('/dashboard');
+    }
+
     next();
 };
 
 const showDashboard = (req, res) => {
     const user = req.session.user;
-    res.render('dashboard', { 
+
+    res.render('dashboard', {
         title: 'Dashboard',
         name: user.name,
-        email: user.email
+        email: user.email,
+        isAdmin: user.role_name === 'admin'
     });
 };
 
-export { showUserRegistrationForm, processUserRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard };
+// Display all registered users
+const showUsersPage = async (req, res) => {
+    try {
+        const users = await getAllUsers();
+
+        res.render('users', {
+            title: 'Registered Users',
+            users
+        });
+    } catch (error) {
+        console.error('Error retrieving users:', error);
+        req.flash('error', 'Unable to retrieve registered users.');
+        res.redirect('/dashboard');
+    }
+};
+
+export {
+    showUserRegistrationForm,
+    processUserRegistrationForm,
+    showLoginForm,
+    processLoginForm,
+    processLogout,
+    requireLogin,
+    requireAdmin,
+    showDashboard,
+    showUsersPage
+};

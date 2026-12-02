@@ -23,7 +23,9 @@ import {
     processLoginForm,
     processLogout,
     requireLogin,
-    showDashboard
+    requireAdmin,
+    showDashboard,
+    showUsersPage
 } from './controllers/users.js';
 
 // Import project controllers
@@ -59,6 +61,9 @@ router.get('/', showHomePage);
 
 // Dashboard route (requires login)
 router.get('/dashboard', requireLogin, showDashboard);
+
+// Users page (requires admin access)
+router.get('/users', requireLogin, requireAdmin, showUsersPage);
 
 // Organization routes
 router.get('/organizations', showOrganizationsPage);
