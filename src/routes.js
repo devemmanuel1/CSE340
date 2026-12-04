@@ -23,7 +23,7 @@ import {
     processLoginForm,
     processLogout,
     requireLogin,
-    requireAdmin,
+    requireRole,
     showDashboard,
     showUsersPage
 } from './controllers/users.js';
@@ -62,74 +62,115 @@ router.get('/', showHomePage);
 // Dashboard route (requires login)
 router.get('/dashboard', requireLogin, showDashboard);
 
-// Users page (requires admin access)
-router.get('/users', requireLogin, requireAdmin, showUsersPage);
+// Users page (requires admin role)
+router.get('/users', requireLogin, requireRole('admin'), showUsersPage);
 
-// Organization routes
+// Public organization routes
 router.get('/organizations', showOrganizationsPage);
 router.get('/organization/:id', showOrganizationDetailsPage);
 
-// Project routes
+// Public project routes
 router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
 
-// Category routes
+// Public category routes
 router.get('/categories', showCategoriesPage);
 router.get('/category/:id', showCategoryDetailsPage);
 
-// New organization form
-router.get('/new-organization', showNewOrganizationForm);
+// Create organization (requires admin role)
+router.get(
+    '/new-organization',
+    requireLogin,
+    requireRole('admin'),
+    showNewOrganizationForm
+);
 
-// Process new organization form
 router.post(
     '/new-organization',
+    requireLogin,
+    requireRole('admin'),
     organizationValidation,
     processNewOrganizationForm
 );
 
-// Edit organization form
-router.get('/edit-organization/:id', showEditOrganizationForm);
+// Edit organization (requires admin role)
+router.get(
+    '/edit-organization/:id',
+    requireLogin,
+    requireRole('admin'),
+    showEditOrganizationForm
+);
 
-// Process edit organization form
 router.post(
     '/edit-organization/:id',
+    requireLogin,
+    requireRole('admin'),
     organizationValidation,
     processEditOrganizationForm
 );
 
-// New project form
-router.get('/new-project', showNewProjectForm);
+// Create project (requires admin role)
+router.get(
+    '/new-project',
+    requireLogin,
+    requireRole('admin'),
+    showNewProjectForm
+);
 
-// Process new project form
 router.post(
     '/new-project',
+    requireLogin,
+    requireRole('admin'),
     projectValidation,
     processNewProjectForm
 );
 
-// New category form
-router.get('/new-category', showNewCategoryForm);
+// Create category (requires admin role)
+router.get(
+    '/new-category',
+    requireLogin,
+    requireRole('admin'),
+    showNewCategoryForm
+);
 
-// Process new category form
 router.post(
     '/new-category',
+    requireLogin,
+    requireRole('admin'),
     categoryValidation,
     processNewCategoryForm
 );
 
-// Edit category form
-router.get('/edit-category/:id', showEditCategoryForm);
+// Edit category (requires admin role)
+router.get(
+    '/edit-category/:id',
+    requireLogin,
+    requireRole('admin'),
+    showEditCategoryForm
+);
 
-// Process edit category form
 router.post(
     '/edit-category/:id',
+    requireLogin,
+    requireRole('admin'),
     categoryValidation,
     processEditCategoryForm
 );
 
-// Assign categories to a project
-router.get('/assign-categories/:projectId', showAssignCategoriesForm);
-router.post('/assign-categories/:projectId', processAssignCategoriesForm);
+// Assign categories to a project (requires admin role)
+router.get(
+    '/assign-categories/:projectId',
+    requireLogin,
+    requireRole('admin'),
+    showAssignCategoriesForm
+);
+
+router.post(
+    '/assign-categories/:projectId',
+    requireLogin,
+    requireRole('admin'),
+    processAssignCategoriesForm
+);
 
 // Error-handling test route
 router.get('/test-error', testErrorPage);
@@ -141,6 +182,8 @@ router.post('/register', processUserRegistrationForm);
 // User login routes
 router.get('/login', showLoginForm);
 router.post('/login', processLoginForm);
+
+// Logout route
 router.get('/logout', processLogout);
 
 export default router;

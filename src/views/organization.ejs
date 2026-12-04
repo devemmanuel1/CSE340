@@ -13,12 +13,14 @@
 
     <p>Description: <%= organizationDetails.description %></p>
 
-    <!-- Edit Organization link -->
-    <p>
-        <a href="/edit-organization/<%= organizationDetails.organization_id %>">
-            Edit Organization
-        </a>
-    </p>
+    <% if (isAdmin) { %>
+        <!-- Edit Organization link -->
+        <p>
+            <a href="/edit-organization/<%= organizationDetails.organization_id %>">
+                Edit Organization
+            </a>
+        </p>
+    <% } %>
 
     <h3>Service Projects</h3>
 

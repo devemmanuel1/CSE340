@@ -14,14 +14,11 @@ const processUserRegistrationForm = async (req, res) => {
     const { name, email, password } = req.body;
 
     try {
-        // Hash the password before storing it
         const salt = await bcrypt.genSalt(10);
         const passwordHash = await bcrypt.hash(password, salt);
 
-        // Create the user in the database
-        const userId = await createUser(name, email, passwordHash);
+        await createUser(name, email, passwordHash);
 
-        // Redirect to the home page after successful registration
         req.flash('success', 'Registration successful! Please log in.');
         res.redirect('/');
     } catch (error) {
@@ -42,7 +39,6 @@ const processLoginForm = async (req, res) => {
         const user = await authenticateUser(email, password);
 
         if (user) {
-            // Store user info in session
             req.session.user = user;
             req.flash('success', 'Login successful!');
 
@@ -71,6 +67,7 @@ const processLogout = async (req, res) => {
     res.redirect('/login');
 };
 
+// Ensure that a user is logged in
 const requireLogin = (req, res, next) => {
     if (!req.session || !req.session.user) {
         req.flash('error', 'You must be logged in to access that page.');
@@ -80,15 +77,25 @@ const requireLogin = (req, res, next) => {
     next();
 };
 
-// Restrict access to admin users only
-const requireAdmin = (req, res, next) => {
-    if (!req.session.user || req.session.user.role_name !== 'admin') {
-        req.flash('error', 'You must be an admin to access that page.');
-        return res.redirect('/dashboard');
-    }
+// Ensure that a logged-in user has the required role
+const requireRole = (role) => {
+    return (req, res, next) => {
+        if (!req.session || !req.session.user) {
+            req.flash('error', 'You must be logged in to access that page.');
+            return res.redirect('/login');
+        }
 
-    next();
+        if (req.session.user.role_name !== role) {
+            req.flash('error', 'You do not have permission to access that page.');
+            return res.redirect('/dashboard');
+        }
+
+        next();
+    };
 };
+
+// Keep the existing admin middleware name available
+const requireAdmin = requireRole('admin');
 
 const showDashboard = (req, res) => {
     const user = req.session.user;
@@ -124,6 +131,7 @@ export {
     processLoginForm,
     processLogout,
     requireLogin,
+    requireRole,
     requireAdmin,
     showDashboard,
     showUsersPage
