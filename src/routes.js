@@ -34,7 +34,9 @@ import {
     showProjectDetailsPage,
     showNewProjectForm,
     processNewProjectForm,
-    projectValidation
+    projectValidation,
+    processVolunteerRegistration,
+    processUnregisterVolunteer
 } from './controllers/projects.js';
 
 // Import category controllers
@@ -72,6 +74,10 @@ router.get('/organization/:id', showOrganizationDetailsPage);
 // Public project routes
 router.get('/projects', showProjectsPage);
 router.get('/project/:id', showProjectDetailsPage);
+
+// Volunteer routes (require login)
+router.post('/volunteer/:id', requireLogin, processVolunteerRegistration);
+router.post('/unregister/:id', requireLogin, processUnregisterVolunteer);
 
 // Public category routes
 router.get('/categories', showCategoriesPage);

@@ -208,11 +208,15 @@ INNER JOIN category
     ON category.name = project_categories.category_name;
 
 
+-- ========================================
+-- Roles Table
+-- ========================================
 CREATE TABLE roles (
     role_id SERIAL PRIMARY KEY,
     role_name VARCHAR(50) UNIQUE NOT NULL,
     role_description TEXT
 );
+
 INSERT INTO roles (role_name, role_description) VALUES 
     ('user', 'Standard user with basic access'),
     ('admin', 'Administrator with full system access');
@@ -220,6 +224,10 @@ INSERT INTO roles (role_name, role_description) VALUES
 -- Verify the data was inserted
 SELECT * FROM roles;
 
+
+-- ========================================
+-- Users Table
+-- ========================================
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -227,4 +235,23 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     role_id INTEGER REFERENCES roles(role_id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- ========================================
+-- Volunteers Relationship Table
+-- ========================================
+CREATE TABLE IF NOT EXISTS volunteers (
+    user_id INTEGER NOT NULL,
+    project_id INTEGER NOT NULL,
+
+    PRIMARY KEY (user_id, project_id),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (project_id)
+        REFERENCES project(project_id)
+        ON DELETE CASCADE
 );

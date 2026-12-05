@@ -1,3 +1,4 @@
+
 import { body, validationResult } from 'express-validator';
 
 import {
@@ -9,6 +10,13 @@ import {
 import { getCategoriesByProjectId } from '../models/categories.js';
 
 import { getAllOrganizations } from '../models/organizations.js';
+
+import {
+    addVolunteer,
+    removeVolunteer,
+    isUserVolunteering
+} from '../models/volunteers.js';
+
 
 const projectValidation = [
     body('title')
@@ -31,6 +39,7 @@ const projectValidation = [
         .isInt().withMessage('Organization must be a valid integer')
 ];
 
+
 // Display all service projects
 const showProjectsPage = async (req, res, next) => {
     try {
@@ -43,6 +52,7 @@ const showProjectsPage = async (req, res, next) => {
         next(error);
     }
 };
+
 
 // Display service project details
 const showProjectDetailsPage = async (req, res, next) => {
@@ -59,17 +69,112 @@ const showProjectDetailsPage = async (req, res, next) => {
 
         const categories = await getCategoriesByProjectId(projectId);
 
+        // Check whether the logged-in user has volunteered
+        let isVolunteering = false;
+
+        if (req.session && req.session.user) {
+            const userId = req.session.user.user_id;
+
+            isVolunteering = await isUserVolunteering(
+                userId,
+                projectId
+            );
+        }
+
         const title = project.title;
 
         res.render('project', {
             title,
             project,
-            categories
+            categories,
+            isVolunteering
         });
     } catch (error) {
         next(error);
     }
 };
+
+
+// Process volunteer registration
+const processVolunteerRegistration = async (req, res, next) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = Number(req.params.id);
+
+        // Validate project ID
+        if (!Number.isInteger(projectId) || projectId <= 0) {
+            req.flash('error', 'Invalid project.');
+            return res.redirect('/projects');
+        }
+
+        // Confirm that the project exists
+        const project = await getProjectDetails(projectId);
+
+        if (!project) {
+            req.flash('error', 'Project not found.');
+            return res.redirect('/projects');
+        }
+
+        // Prevent duplicate volunteer registrations
+        const alreadyVolunteering = await isUserVolunteering(
+            userId,
+            projectId
+        );
+
+        if (alreadyVolunteering) {
+            req.flash('error', 'You have already volunteered for this project.');
+            return res.redirect(`/project/${projectId}`);
+        }
+
+        await addVolunteer(userId, projectId);
+
+        req.flash('success', 'You have successfully volunteered for this project!');
+
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+// Process volunteer unregistration
+const processUnregisterVolunteer = async (req, res, next) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = Number(req.params.id);
+
+        // Validate project ID
+        if (!Number.isInteger(projectId) || projectId <= 0) {
+            req.flash('error', 'Invalid project.');
+            return res.redirect('/projects');
+        }
+
+        // Confirm that the project exists
+        const project = await getProjectDetails(projectId);
+
+        if (!project) {
+            req.flash('error', 'Project not found.');
+            return res.redirect('/projects');
+        }
+
+        const wasVolunteering = await removeVolunteer(
+            userId,
+            projectId
+        );
+
+        if (!wasVolunteering) {
+            req.flash('error', 'You are not registered for this project.');
+            return res.redirect(`/project/${projectId}`);
+        }
+
+        req.flash('success', 'You have successfully unregistered from this project.');
+
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
 
 // Display the new project form
 const showNewProjectForm = async (req, res, next) => {
@@ -87,8 +192,8 @@ const showNewProjectForm = async (req, res, next) => {
     }
 };
 
-// Process the new project form
 
+// Process the new project form
 const processNewProjectForm = async (req, res, next) => {
     try {
         // Check for validation errors
@@ -145,6 +250,8 @@ const processNewProjectForm = async (req, res, next) => {
 export {
     showProjectsPage,
     showProjectDetailsPage,
+    processVolunteerRegistration,
+    processUnregisterVolunteer,
     showNewProjectForm,
     processNewProjectForm,
     projectValidation

@@ -5,6 +5,7 @@
     <h1><%= title %></h1>
 
     <h2>Dashboard</h2>
+
     <p>Name: <%= name %></p>
     <p>Username: <%= email %></p>
 
@@ -12,6 +13,45 @@
         <p><a href="/users">Manage Users</a></p>
     <% } %>
 
+    <section>
+        <h2>My Volunteer Projects</h2>
+
+        <% if (volunteerProjects.length > 0) { %>
+            <ul>
+                <% volunteerProjects.forEach(project => { %>
+                    <li>
+                        <h3>
+                            <a href="/project/<%= project.project_id %>">
+                                <%= project.title %>
+                            </a>
+                        </h3>
+
+                        <p>
+                            <strong>Date:</strong>
+                            <%= project.date %>
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            <%= project.location %>
+                        </p>
+
+                        <p>
+                            <strong>Organization:</strong>
+                            <%= project.organization_name %>
+                        </p>
+
+                        <form action="/unregister/<%= project.project_id %>" method="POST">
+                            <button type="submit">Unregister</button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } else { %>
+            <p>You have not volunteered for any projects yet.</p>
+            <p><a href="/projects">Browse Available Projects</a></p>
+        <% } %>
+    </section>
 </main>
 
 <%- include('partials/footer') %>

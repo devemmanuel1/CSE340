@@ -1,10 +1,13 @@
 
 import bcrypt from 'bcrypt';
+
 import {
     createUser,
     authenticateUser,
     getAllUsers
 } from '../models/users.js';
+
+import { getVolunteerProjects } from '../models/volunteers.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', { title: 'Register' });
@@ -67,7 +70,6 @@ const processLogout = async (req, res) => {
     res.redirect('/login');
 };
 
-// Ensure that a user is logged in
 const requireLogin = (req, res, next) => {
     if (!req.session || !req.session.user) {
         req.flash('error', 'You must be logged in to access that page.');
@@ -77,7 +79,6 @@ const requireLogin = (req, res, next) => {
     next();
 };
 
-// Ensure that a logged-in user has the required role
 const requireRole = (role) => {
     return (req, res, next) => {
         if (!req.session || !req.session.user) {
@@ -94,29 +95,30 @@ const requireRole = (role) => {
     };
 };
 
-// Keep the existing admin middleware name available
 const requireAdmin = requireRole('admin');
 
-const showDashboard = (req, res) => {
-    const user = req.session.user;
+const showDashboard = async (req, res, next) => {
+    try {
+        const user = req.session.user;
 
-    res.render('dashboard', {
-        title: 'Dashboard',
-        name: user.name,
-        email: user.email,
-        isAdmin: user.role_name === 'admin'
-    });
+        const volunteerProjects = await getVolunteerProjects(user.user_id);
+
+        res.render('dashboard', {
+            title: 'Dashboard',
+            name: user.name,
+            email: user.email,
+            isAdmin: user.role_name === 'admin',
+            volunteerProjects
+        });
+    } catch (error) {
+        next(error);
+    }
 };
 
-// Display all registered users
 const showUsersPage = async (req, res) => {
     try {
         const users = await getAllUsers();
-
-        res.render('users', {
-            title: 'Registered Users',
-            users
-        });
+        res.render('users', { title: 'Registered Users', users });
     } catch (error) {
         console.error('Error retrieving users:', error);
         req.flash('error', 'Unable to retrieve registered users.');
